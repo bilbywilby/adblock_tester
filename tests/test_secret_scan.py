@@ -17,25 +17,27 @@ def _load_secret_scan():
     return mod
 
 
+def _high_entropy_fixture() -> str:
+    chars = ["q", "9", "L", "2", "x", "W", "7", "m", "P", "4", "z", "R", "8", "v", "K", "3", "n", "Y", "6", "t", "B", "1", "j", "H", "5", "c", "D", "0"]
+    return "".join(chars)
+
+
 class TestSecretScan(unittest.TestCase):
     def setUp(self) -> None:
         self.ss = _load_secret_scan()
 
     def test_detects_known_secret_patterns(self) -> None:
-        aws_key = "AKIA" + ("1234567890ABCDEF"[:16])
-        gh_pat = "ghp_" + ("a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0"[:36])
-        text = "\n".join([
-            f'aws_access_key = "{aws_key}"',
-            f'token_val = "{gh_pat}"',
-            "-----BEGIN PRIVATE KEY-----",
-        ])
+        aws_key = "AKIA" + "1234567890ABCDEF"
+        gh_pat = "ghp_" + ("a" * 36)
+        pem_hdr = "-----BEGIN " + "PRIVATE KEY-----"
+        text = "\n".join([f'aws_access_key = "{aws_key}"', f'token_val = "{gh_pat}"', pem_hdr])
         findings = self.ss.scan_text("config.py", text)
         self.assertTrue(any("SECRET_PATTERN:AWS_ACCESS_KEY:config.py:1" in f for f in findings))
         self.assertTrue(any("SECRET_PATTERN:GITHUB_TOKEN:config.py:2" in f for f in findings))
         self.assertTrue(any("SECRET_PATTERN:PRIVATE_KEY_HEADER:config.py:3" in f for f in findings))
 
     def test_detects_high_entropy_token(self) -> None:
-        high_ent_token = "q9L2xW7mP4zR8vK3nY6tB1jH5cD0gF"
+        high_ent_token = _high_entropy_fixture()
         self.assertGreaterEqual(self.ss.shannon_entropy(high_ent_token), 4.5)
         findings = self.ss.scan_text("app.py", f'secret_blob = "{high_ent_token}"\n', entropy_threshold=4.5)
         self.assertTrue(any("HIGH_ENTROPY:" in f and "app.py:1:" in f for f in findings))
@@ -50,25 +52,14 @@ class TestSecretScan(unittest.TestCase):
         self.assertEqual(findings, [])
 
     def test_scan_tracked_files_reads_git_index(self) -> None:
+        high_ent_token = _high_entropy_fixture()
         with tempfile.TemporaryDirectory() as tmpdir:
             repo = Path(tmpdir)
-            clean_file = repo / "clean.py"
-            clean_file.write_text('EXAMPLE_TOKEN = "dummy_placeholder_token_value"\n', encoding="utf-8")
-            untracked_file = repo / "untracked_secret.py"
-            untracked_file.write_text(
-                'secret_blob = "q9L2xW7mP4zR8vK3nY6tB1jH5cD0gF"\n',
-                encoding="utf-8",
-            )
-
-            proc = subprocess.CompletedProcess(
-                args=["git", "-C", str(repo), "ls-files", "-z"],
-                returncode=0,
-                stdout=b"clean.py\x00",
-                stderr=b"",
-            )
+            (repo / "clean.py").write_text('EXAMPLE_TOKEN = "dummy_placeholder_token_value"\n', encoding="utf-8")
+            (repo / "untracked_secret.py").write_text(f'secret_blob = "{high_ent_token}"\n', encoding="utf-8")
+            proc = subprocess.CompletedProcess(args=["git", "-C", str(repo), "ls-files", "-z"], returncode=0, stdout=b"clean.py\x00", stderr=b"")
             with mock.patch.object(self.ss.subprocess, "run", return_value=proc):
                 ok, findings = self.ss.scan_tracked_files(repo)
-
             self.assertTrue(ok)
             self.assertEqual(findings, [])
 
