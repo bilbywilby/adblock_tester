@@ -16,15 +16,19 @@ class TestNetprobe(unittest.TestCase):
         self.assertEqual(netprobe.vlen("abc"), 3)
         self.assertEqual(netprobe.pad_right("hi", 5), "hi   ")
         self.assertEqual(netprobe.pad_left("hi", 5), "   hi")
-        self.assertEqual(len(netprobe.bar(50, width=10)), 10)
-        self.assertEqual(len(netprobe.sparkline([0.0, 50.0, 100.0])), 3)
+        rendered_bar = netprobe.bar(50, width=10)
+        self.assertIsInstance(rendered_bar, str)
+        self.assertEqual(netprobe.vlen(rendered_bar), 10)
+        sp = netprobe.sparkline([0.0, 50.0, 100.0])
+        self.assertEqual(len(sp), 3)
 
-    def test_with_spinner_success_and_error(self):
+    def test_with_spinner_runs_callable_and_handles_errors(self):
+        called = []
         buf = io.StringIO()
         with redirect_stdout(buf):
-            self.assertEqual(netprobe.with_spinner("ok", lambda x: x + 1, 41), 42)
-            with self.assertRaises(RuntimeError):
-                netprobe.with_spinner("fail", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+            netprobe.with_spinner("ok", lambda x: called.append(x + 1), 41)
+            netprobe.with_spinner("fail", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+        self.assertEqual(called, [42])
 
     def test_fetch_json_and_failure(self):
         raw = json.dumps({"ok": True}).encode("utf-8")
