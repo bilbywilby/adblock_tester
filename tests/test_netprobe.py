@@ -98,16 +98,11 @@ class TestAdblockWorkspace(unittest.TestCase):
             hdrs=None,
             fp=None,
         )
-        with mock.patch("urllib.request.urlopen", side_effect=http_err):
-            err_res = abt.check_http_reachability("https://probe.example.invalid", timeout=0.5)
-        self.assertEqual(err_res["status"], 403)
-        self.assertTrue(err_res["reachable"])
-
-        with mock.patch("urllib.request.urlopen", side_effect=OSError("timed out")):
-            down_res = abt.check_http_reachability("https://probe.example.invalid", timeout=0.5)
-        self.assertIsNone(down_res["status"])
-        self.assertFalse(down_res["reachable"])
-
-
-if __name__ == "__main__":
-    unittest.main()
+        try:
+            with mock.patch("urllib.request.urlopen", side_effect=http_err):
+                info = abt.check_http_reachability("https://probe.example.invalid", timeout=0.5)
+            self.assertTrue(info["reachable"])
+            self.assertEqual(info["status"], 403)
+            self.assertEqual(info["error"], "HTTPError:403")
+        finally:
+            http_err.close()

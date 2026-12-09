@@ -60,13 +60,16 @@ def check_http_reachability(url: str, timeout: float = 3.0, method: str = "HEAD"
                 "error": None,
             }
     except urllib.error.HTTPError as exc:
-        status = int(exc.code)
-        return {
-            "url": url,
-            "reachable": True,
-            "status": status,
-            "error": f"HTTPError:{status}",
-        }
+        try:
+            status = int(exc.code)
+            return {
+                "url": url,
+                "reachable": True,
+                "status": status,
+                "error": f"HTTPError:{status}",
+            }
+        finally:
+            exc.close()
     except OSError as exc:
         return {
             "url": url,
