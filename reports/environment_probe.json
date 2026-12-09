@@ -1,0 +1,43 @@
+{
+  "commands": {
+    "bash": "/data/data/com.termux/files/usr/bin/bash",
+    "gh": "/data/data/com.termux/files/usr/bin/gh",
+    "git": "/data/data/com.termux/files/usr/bin/git",
+    "jq": "/data/data/com.termux/files/usr/bin/jq",
+    "pytest": "/data/data/com.termux/files/usr/bin/pytest",
+    "python3": "/data/data/com.termux/files/usr/bin/python3",
+    "rg": null,
+    "shellcheck": "/data/data/com.termux/files/usr/bin/shellcheck"
+  },
+  "gnu_compatibility_notes": [
+    "Termux environment detected: avoid hardcoded /usr/bin or /bin paths; prefer $PREFIX/bin and ${TMPDIR:-$PREFIX/tmp}.",
+    "BusyBox/Toybox or Termux userland may differ from GNU coreutils flags; keep Python stdlib or POSIX shell portable."
+  ],
+  "missing_core_commands": [],
+  "missing_optional_commands": [
+    "rg"
+  ],
+  "platform": {
+    "git_version": "git version 2.56.1",
+    "machine": "aarch64",
+    "python_version": "3.14.10",
+    "release": "17",
+    "system": "Android"
+  },
+  "repo": "/data/data/com.termux/files/home/adblock_tester",
+  "runtime": {
+    "android_markers": {
+      "ANDROID_DATA": true,
+      "ANDROID_ROOT": true,
+      "TERMUX_VERSION": "0.118.3"
+    },
+    "is_termux": true,
+    "prefix": "/data/data/com.termux/files/usr",
+    "scratch_base": "/data/data/com.termux/files/usr/tmp"
+  },
+  "setup_plan": [
+    "Ensure TMPDIR or PREFIX/tmp exists with mode 0700 and umask 077 before staging files.",
+    "Run Python stdlib unit tests via 'python3 -m unittest discover -s tests -v' when pytest is absent.",
+    "Install optional linters/tools (such as shellcheck) only if needed and explicitly approved."
+  ]
+}

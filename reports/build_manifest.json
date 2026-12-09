@@ -1,0 +1,21 @@
+{
+  "generated_files": [
+    {
+      "mode": "0o600",
+      "path": "templates/github/precheck.yml",
+      "sha256": "6c71f04ee51920c783f28a2858c8aa5f5f12341fa3ff4797b91cd7fc831fff67"
+    },
+    {
+      "mode": "0o600",
+      "path": "templates/python/module_starter.py",
+      "sha256": "956ca1b79ac8a7774f4b3c5cb17715dac1c38efd34bfe2e6e0950032e0178b7f"
+    },
+    {
+      "mode": "0o700",
+      "path": "templates/shell/script_starter.sh",
+      "sha256": "084d546ba88e1a2b87d6c33427f0dfd841fa4a24d6f660a7576b565b9406eb89"
+    }
+  ],
+  "repo": "/data/data/com.termux/files/home/adblock_tester",
+  "updated_at": "2026-12-09T21:15:03.327588+00:00"
+}
